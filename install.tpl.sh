@@ -266,8 +266,8 @@ WEEKLY_RESET_UTC="00:02"
 WEEKLY_RESET_WEEKDAY="3"
 
 # --- season dates: only a backup, normally read live from fortnite.gg ----
-SEASON_START_UTC="2026-11-01T08:00:00+00:00"
-SEASON_END_UTC="2026-12-04T07:00:00+00:00"
+SEASON_START_UTC="2026-12-05T08:00:00+00:00"
+SEASON_END_UTC="2027-03-03T21:00:00+00:00"
 ENV_EOF
     umask 022
 fi
@@ -311,6 +311,12 @@ fi
 # Old default guessed 07:30; fortnite.gg's exact Ch7 S4 end is 08:00 UTC.
 if grep -q '^SEASON_END_UTC="2026-11-01T07:30:00+00:00"' "$CONF_FILE" 2>/dev/null; then
     sed -i 's|^SEASON_END_UTC=.*|SEASON_END_UTC="2026-11-01T08:00:00+00:00"|' "$CONF_FILE"
+fi
+# Older built-in backup dates (seasons that are over) move to the current one;
+# dates set by hand are kept. Normally the dates are read live anyway.
+if grep -Eq '^SEASON_END_UTC="(2026-11-01T08:00:00|2026-12-04T07:00:00)\+00:00"' "$CONF_FILE" 2>/dev/null; then
+    sed -i -e 's|^SEASON_START_UTC=.*|SEASON_START_UTC="2026-12-05T08:00:00+00:00"|' \
+           -e 's|^SEASON_END_UTC=.*|SEASON_END_UTC="2027-03-03T21:00:00+00:00"|' "$CONF_FILE"
 fi
 if grep -q '^WEEKLY_RESET_UTC="00:10"' "$CONF_FILE" 2>/dev/null; then
     sed -i 's|^WEEKLY_RESET_UTC=.*|WEEKLY_RESET_UTC="00:02"|' "$CONF_FILE"

@@ -188,6 +188,7 @@ Design notes
 
 from __future__ import annotations
 
+import html as _html
 import json
 import logging
 import os
@@ -895,25 +896,37 @@ def weekly_is_current(value: Any) -> bool:
 # --------------------------------------------------------------------------
 # Season countdown (fortnite.gg)
 # --------------------------------------------------------------------------
-_DATE_RE = re.compile(r"ends? on [A-Za-z]+,\s*([A-Za-z]+ \d{1,2},\s*\d{4})", re.I)
-# The live countdown carries the exact end as epoch milliseconds.
-_TARGET_RE = re.compile(r"""data-target=['"](\d{12,14})['"]""")
+# fortnite.gg has changed this page with new seasons (Dec 2026: data-target →
+# data-end, full month names → short ones, year left out of "Ends ..."), so
+# every pattern below takes both the old and the new way of writing it.
+#
+# The live countdown carries the exact end as epoch milliseconds. The page now
+# shows several passes (Battle Royale, OG, LEGO, Festival); the first is BR.
+_TARGET_RE = re.compile(r"""data-(?:target|end)=['"](\d{12,14})['"]""")
+# Text fallback: "ends on Sunday, November 1, 2026" or "Ends Wed, Mar 3, 21:00UTC".
+_DATE_RE = re.compile(r"ends?(?: on)? [A-Za-z]+,\s*([A-Za-z]+\.? \d{1,2})"
+                      r"(?:,\s*(\d{4}))?(?:,?\s*(\d{1,2}):(\d{2})\s*UTC)?", re.I)
+# The list of seasons, newest first: "November 1 — December 4 2026" or
+# "Nov 1 – Dec 5, 2026". The start year is only written when it differs:
+# "Dec 5, 2026 – Mar 3, 2027".
+_ROW_RE = re.compile(r"([A-Z][a-z]+\.? \d{1,2})(?:,? (\d{4}))?\s*[—–-]\s*"
+                     r"([A-Z][a-z]+\.? \d{1,2}),? (\d{4})")
 
 
-# The list of seasons, newest first: "November 1 — December 4 2026". The start
-# year is only written when it differs: "November 29 — March 19 2026".
-_ROW_RE = re.compile(r"([A-Z][a-z]+ \d{1,2})(?:,? (\d{4}))?\s*[—–-]\s*"
-                     r"([A-Z][a-z]+ \d{1,2}),? (\d{4})")
+def _month_day(text: str, year: int | str) -> datetime:
+    """"November 1" / "Nov 1" / "Sept. 1" in ``year`` (naive); ValueError if not."""
+    month, day = text.replace(".", "").split()
+    return datetime.strptime(f"{month[:3]} {day} {year}", "%b %d %Y")
 
 
 def _season_start(text: str, end: datetime) -> datetime | None:
     """Start of the season that ends at ``end``, from the list of seasons."""
     for row in _ROW_RE.finditer(text):
         try:
-            row_end = datetime.strptime(f"{row[3]} {row[4]}", "%B %d %Y")
-            if row_end.date() != end.date():
+            row_end = _month_day(row[3], row[4])
+            if abs((row_end.date() - end.date()).days) > 1:
                 continue
-            start = datetime.strptime(f"{row[1]} {row[2] or row[4]}", "%B %d %Y")
+            start = _month_day(row[1], row[2] or row[4])
             if start >= row_end:           # crosses new year, year left out
                 start = start.replace(year=start.year - 1)
         except ValueError:
@@ -923,13 +936,31 @@ def _season_start(text: str, end: datetime) -> datetime | None:
     return None
 
 
+def _season_end_text(text: str) -> datetime | None:
+    """End from the "Ends ..." line when the page has no epoch timestamp."""
+    match = _DATE_RE.search(text)
+    if not match:
+        return None
+    now = datetime.now(timezone.utc)
+    try:
+        end = _month_day(match[1], match[2] or now.year)
+    except ValueError:
+        return None
+    # Without a time, seasons end at the 08:00 UTC downtime.
+    end = end.replace(hour=int(match[3] or 8), minute=int(match[4] or 0),
+                      tzinfo=timezone.utc)
+    if not match[2] and end < now - timedelta(days=180):
+        end = end.replace(year=end.year + 1)   # "Mar 3" read in December
+    return end
+
+
 @boundary_cache(daily_anchor)
 def fetch_season() -> tuple[datetime | None, datetime] | None:
     """(start, end) of the current season; start is None if the page lacks it."""
     response = _SESSION.get(SEASON_URL, timeout=REQUEST_TIMEOUT)
     response.raise_for_status()
     # Dates sit inside tags, so match on the text without them.
-    text = re.sub(r"<[^>]+>", "", response.text)
+    text = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", response.text)))
     end = None
     target = _TARGET_RE.search(response.text)
     if target:
@@ -937,16 +968,9 @@ def fetch_season() -> tuple[datetime | None, datetime] | None:
         if end.year < 2020:
             end = None
     if end is None:
-        match = _DATE_RE.search(text)
-        if not match:
-            return None
-        raw = re.sub(r"\s+", " ", match.group(1)).strip()
-        try:
-            parsed = datetime.strptime(raw, "%B %d, %Y")
-        except ValueError:
-            return None
-        # Date only: seasons end at the 08:00 UTC downtime.
-        end = parsed.replace(hour=8, tzinfo=timezone.utc)
+        end = _season_end_text(text)
+    if end is None:
+        return None
     return _season_start(text, end), end
 
 
@@ -1067,8 +1091,8 @@ WEEKLY_RESET_UTC = os.environ.get("WEEKLY_RESET_UTC", "00:02")
 # 0 = Monday ... 6 = Sunday. STW weekly reset is Thursday.
 WEEKLY_RESET_WEEKDAY = int(os.environ.get("WEEKLY_RESET_WEEKDAY", "3"))
 
-SEASON_START_UTC = os.environ.get("SEASON_START_UTC", "2026-11-01T08:00:00+00:00")
-SEASON_END_UTC = os.environ.get("SEASON_END_UTC", "2026-12-04T07:00:00+00:00")
+SEASON_START_UTC = os.environ.get("SEASON_START_UTC", "2026-12-05T08:00:00+00:00")
+SEASON_END_UTC = os.environ.get("SEASON_END_UTC", "2027-03-03T21:00:00+00:00")
 
 DEFAULT_LANG = os.environ.get("DEFAULT_LANG", "en")
 
@@ -5077,8 +5101,8 @@ WEEKLY_RESET_UTC="00:02"
 WEEKLY_RESET_WEEKDAY="3"
 
 # --- season dates: only a backup, normally read live from fortnite.gg ----
-SEASON_START_UTC="2026-11-01T08:00:00+00:00"
-SEASON_END_UTC="2026-12-04T07:00:00+00:00"
+SEASON_START_UTC="2026-12-05T08:00:00+00:00"
+SEASON_END_UTC="2027-03-03T21:00:00+00:00"
 ENV_EOF
     umask 022
 fi
@@ -5122,6 +5146,12 @@ fi
 # Old default guessed 07:30; fortnite.gg's exact Ch7 S4 end is 08:00 UTC.
 if grep -q '^SEASON_END_UTC="2026-11-01T07:30:00+00:00"' "$CONF_FILE" 2>/dev/null; then
     sed -i 's|^SEASON_END_UTC=.*|SEASON_END_UTC="2026-11-01T08:00:00+00:00"|' "$CONF_FILE"
+fi
+# Older built-in backup dates (seasons that are over) move to the current one;
+# dates set by hand are kept. Normally the dates are read live anyway.
+if grep -Eq '^SEASON_END_UTC="(2026-11-01T08:00:00|2026-12-04T07:00:00)\+00:00"' "$CONF_FILE" 2>/dev/null; then
+    sed -i -e 's|^SEASON_START_UTC=.*|SEASON_START_UTC="2026-12-05T08:00:00+00:00"|' \
+           -e 's|^SEASON_END_UTC=.*|SEASON_END_UTC="2027-03-03T21:00:00+00:00"|' "$CONF_FILE"
 fi
 if grep -q '^WEEKLY_RESET_UTC="00:10"' "$CONF_FILE" 2>/dev/null; then
     sed -i 's|^WEEKLY_RESET_UTC=.*|WEEKLY_RESET_UTC="00:02"|' "$CONF_FILE"
