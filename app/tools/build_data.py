@@ -150,7 +150,8 @@ def main() -> int:
     def reward_icon(r: dict, size: int, rarity) -> str:
         text = f"{r.get('raw', '')} | {r.get('item', '')}"
         names, drawer, _ = vimg.reward_kind(text)
-        key = (tuple(names), drawer.__name__, rarity, size, vimg.rarity_of(text))
+        own = getattr(vimg, "item_art", lambda _t: None)(text)   # hero / lead / defender picture
+        key = (tuple(names), drawer.__name__, rarity, size, vimg.rarity_of(text), own)
         if key not in icons.memo:
             icons.memo[key] = icons.save(vimg._icon(text, size, rarity))
         return icons.memo[key]

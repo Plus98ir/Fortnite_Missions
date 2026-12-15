@@ -239,6 +239,11 @@ IMAGE_MAX_CARDS="10"
 #              lightning_bottle eye_storm storm_shard pure_drop flux manual
 #              designs|weapon_designs trap_designs material venture_xp survivor_xp schematic_xp|schematic hero_xp xp
 #              candy gold ticket lead survivor defender hero trap schematic
+#   heroes/  : one picture per hero, by name (vanguard_southie, sergeant_jonesy)
+#   leads/   : lead survivors by squad: emt corps_of_engineering scouting_party
+#              gadgeteers think_tank close_assault fire_team_alpha training_team
+#   defenders/: assault pistol melee shotgun sniper
+#              (heroes/ leads/ defenders/ win over rewards/hero|lead|defender)
 #   weekly/  : weapon|schematic hero survivor trap defender core|perk
 #   zones/ (or zone/): stonewood plankerton canny_valley twine_peaks ventures
 #              (or the Ventures zone name itself, e.g. hexsylvania)
@@ -610,7 +615,8 @@ import hashlib, json, os, re, sys, zipfile
 zpath, root = sys.argv[1], os.path.realpath(sys.argv[2])
 force = len(sys.argv) > 3 and sys.argv[3] == "1"
 MAX_FILE, MAX_TOTAL = 8 << 20, 150 << 20
-SUBDIRS = ("rewards", "weekly", "zones", "zone", "scenes", "missions")
+SUBDIRS = ("rewards", "weekly", "zones", "zone", "scenes", "missions",
+           "heroes", "leads", "defenders")
 man_path = os.path.join(root, ".art_manifest")
 def sha(b): return hashlib.sha256(b).hexdigest()
 # Checksums of the first published pack: those files count as ours even on

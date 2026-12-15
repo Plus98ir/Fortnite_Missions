@@ -4517,6 +4517,27 @@ ART_NAMES = sorted({n for _, names in SCENE_SLUGS for n in names} | {"background
     [f"weekly/{k}" for k in ("weapon", "hero", "survivor", "trap", "defender", "core")]
 
 
+# Rewards with their own picture, looked up before the shared rewards/ art:
+# a hero by name (heroes/vanguard_southie.png), a lead survivor by squad
+# (leads/emt.png), a defender by weapon (defenders/sniper.png).
+_ITEM_ART = (
+    (re.compile(r"^\s*hero\s*:\s*(.+)$", re.I), "heroes"),
+    (re.compile(r"^\s*(.+?)\s+lead\s+survivor\b", re.I), "leads"),
+    (re.compile(r"^\s*(\w+)\s+defender\b", re.I), "defenders"),
+)
+
+
+def item_art(text: str):
+    """(folder, name) of a reward's own picture, or None."""
+    raw = (text or "").split("|")[0].strip()
+    for pattern, folder in _ITEM_ART:
+        m = pattern.search(raw)
+        if m:
+            name = _RARITY_RE.sub("", m.group(1)).strip()
+            return (folder, name) if name else None
+    return None
+
+
 def reward_kind(text: str):
     """(art names, drawer, colour) for a reward, matched on raw id + name."""
     for pattern, names, drawer, colour in REWARD_KINDS:
@@ -4582,6 +4603,11 @@ _RARITY_TINTED = {_C[k] for k in ("person", "evo", "perk", "schem", "trap")}
 def _icon(text: str, size: int, colour=None):
     """RGBA reward icon: art pack file if present, else drawn at 3x.
     Rarity only tints items/materials; Amp-Up, Gold, XP… keep their colour."""
+    own = item_art(text)
+    if own is not None:
+        custom = art(own[1], size, own[0])
+        if custom is not None:
+            return custom
     names, drawer, default = reward_kind(text)
     if default not in _RARITY_TINTED:
         colour = None
@@ -5076,6 +5102,11 @@ IMAGE_MAX_CARDS="10"
 #              lightning_bottle eye_storm storm_shard pure_drop flux manual
 #              designs|weapon_designs trap_designs material venture_xp survivor_xp schematic_xp|schematic hero_xp xp
 #              candy gold ticket lead survivor defender hero trap schematic
+#   heroes/  : one picture per hero, by name (vanguard_southie, sergeant_jonesy)
+#   leads/   : lead survivors by squad: emt corps_of_engineering scouting_party
+#              gadgeteers think_tank close_assault fire_team_alpha training_team
+#   defenders/: assault pistol melee shotgun sniper
+#              (heroes/ leads/ defenders/ win over rewards/hero|lead|defender)
 #   weekly/  : weapon|schematic hero survivor trap defender core|perk
 #   zones/ (or zone/): stonewood plankerton canny_valley twine_peaks ventures
 #              (or the Ventures zone name itself, e.g. hexsylvania)
@@ -5447,7 +5478,8 @@ import hashlib, json, os, re, sys, zipfile
 zpath, root = sys.argv[1], os.path.realpath(sys.argv[2])
 force = len(sys.argv) > 3 and sys.argv[3] == "1"
 MAX_FILE, MAX_TOTAL = 8 << 20, 150 << 20
-SUBDIRS = ("rewards", "weekly", "zones", "zone", "scenes", "missions")
+SUBDIRS = ("rewards", "weekly", "zones", "zone", "scenes", "missions",
+           "heroes", "leads", "defenders")
 man_path = os.path.join(root, ".art_manifest")
 def sha(b): return hashlib.sha256(b).hexdigest()
 # Checksums of the first published pack: those files count as ours even on
