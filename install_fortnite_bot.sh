@@ -4345,6 +4345,8 @@ def mission_scene(name: str):
 # pack may use any of them. Missing files fall back to the drawn version.
 # --------------------------------------------------------------------------
 SCENE_SLUGS = (
+    (re.compile(r"present", re.I), ["presents", "protect_the_presents", "gift"]),
+    (re.compile(r"storm king|portal", re.I), ["storm_king", "portal", "miniboss"]),
     (re.compile(r"evacuate", re.I), ["evacuate"]),
     (re.compile(r"repair the shelter", re.I), ["repair", "repair_shelter"]),
     (re.compile(r"resupply|supply drop", re.I), ["resupply"]),
@@ -4548,7 +4550,7 @@ def scene_names(name: str) -> list:
         names = [f"atlas_{m.group(1)}"] + names
     elif re.search(r"fight the storm", name or "", re.I):
         names = names + ["atlas_1"]
-    return names
+    return names or ["unknown"]          # a mission type we do not know yet
 
 
 def _slug(table, name, default):
@@ -5067,7 +5069,8 @@ IMAGE_MAX_CARDS="10"
 #              balloon (= Retrieve the Data) radar storm|atlas atlas_1..atlas_4 (Category 1-4)
 #              survive trap_storm resupply rocket
 #              bomb encampments eliminate rescue refuel|refuel_homebase
-#              titan|hunt_the_titan   (missing/empty file = drawn icon)
+#              titan|hunt_the_titan  presents  storm_king|portal
+#              unknown (any mission type not listed)   (missing/empty file = drawn icon)
 #   rewards/ : vbucks reperk perkup (+ uncommon_/rare_/epic_/legendary_perkup)
 #              flux (+ rare_/epic_/legendary_flux) ampup fireup frostup perk
 #              lightning_bottle eye_storm storm_shard pure_drop flux manual
