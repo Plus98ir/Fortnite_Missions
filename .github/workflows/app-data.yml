@@ -100,18 +100,34 @@ jobs:
           for v in SEASON_START_UTC SEASON_END_UTC WEEKLY_URL2; do
             [ -z "${!v}" ] && unset $v
           done
+          # A source error (seebot answers 403 to some GitHub runner IPs) is
+          # retried for ERROR_FOR, then a fresh run (another runner, another
+          # IP) is started instead of leaving the app on old data.
+          err_deadline=$(( $(date +%s) + ERROR_FOR ))
+          give_up() {
+            hop=$(( ${HOP:-0} + 1 ))
+            if [ "$hop" -le "$MAX_HOPS" ]; then
+              echo "Sources still failing (rc=$1): starting a fresh run (hop $hop)."
+              gh workflow run app-data.yml --ref main -f hop=$hop
+            fi
+            exit "$1"
+          }
           if [ "$NEED_NEW" != 1 ]; then
-            python app/tools/build_data.py
-            exit $?
+            while :; do
+              set +e
+              python app/tools/build_data.py
+              rc=$?
+              set -e
+              [ $rc -eq 0 ] && exit 0
+              [ "$(date +%s)" -ge "$err_deadline" ] && give_up $rc
+              echo "Build failed (rc=$rc): retrying in ${RETRY_EVERY}s."
+              sleep "$RETRY_EVERY"
+            done
           fi
           # New day: retry until the sources serve new missions; after
           # RETRY_FOR publish whatever they have (the app then shows its
           # "still being published" note and polls again).
-          # A source error (seebot answers 403 to some GitHub runner IPs) is
-          # retried for ERROR_FOR, then a fresh run (another runner, another
-          # IP) is started instead of leaving the app on yesterday's data.
           deadline=$(( $(date +%s) + RETRY_FOR ))
-          err_deadline=$(( $(date +%s) + ERROR_FOR ))
           while :; do
             set +e
             python app/tools/build_data.py --need-new
@@ -119,14 +135,7 @@ jobs:
             set -e
             [ $rc -eq 0 ] && exit 0
             if [ $rc -ne 3 ]; then
-              if [ "$(date +%s)" -ge "$err_deadline" ]; then
-                hop=$(( ${HOP:-0} + 1 ))
-                if [ "$hop" -le "$MAX_HOPS" ]; then
-                  echo "Sources still failing (rc=$rc): starting a fresh run (hop $hop)."
-                  gh workflow run app-data.yml --ref main -f hop=$hop
-                fi
-                exit $rc
-              fi
+              [ "$(date +%s)" -ge "$err_deadline" ] && give_up $rc
               echo "Build failed (rc=$rc): retrying in ${RETRY_EVERY}s."
             elif [ "$(date +%s)" -ge "$deadline" ]; then
               echo "Still yesterday's missions after ${RETRY_FOR}s: publishing as is."
