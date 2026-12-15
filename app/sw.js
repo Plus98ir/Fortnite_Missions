@@ -1,6 +1,6 @@
 /* Offline support: app shell cached on install, mission data network-first
  * (falls back to the last copy), icons/art cache-first, fonts cache-first. */
-var VERSION = "fnapp-2.0.0";
+var VERSION = "fnapp-2.1.0";
 var SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 

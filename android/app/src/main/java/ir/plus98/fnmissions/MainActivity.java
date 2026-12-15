@@ -48,7 +48,8 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
-        s.setUserAgentString(s.getUserAgentString() + " FNMissionsApp/" + BuildConfig.VERSION_NAME);
+        s.setUserAgentString(s.getUserAgentString() + " FNMissionsApp/" + BuildConfig.VERSION_NAME
+                + " build/" + BuildConfig.BUILD_NUMBER);
         web.addJavascriptInterface(new Bridge(), "FNAndroid");
 
         web.setWebViewClient(new WebViewClient() {

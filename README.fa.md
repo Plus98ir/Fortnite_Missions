@@ -61,7 +61,7 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 
 ---
 
-## 📱 اپ (اندروید / آیفون) — v2.0.0
+## 📱 اپ (اندروید / آیفون) — v2.1.0 build 3
 
 همان ماموریت‌ها، ماموریت‌های برتر، جستجوی جایزه، جایزه هفتگی و تایمر
 سیزن‌های ربات، به صورت اپ — بدون نیاز به تلگرام:
@@ -70,8 +70,8 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
   [plus98ir.github.io/Fortnite_Missions/app](https://plus98ir.github.io/Fortnite_Missions/app/)
   را باز کنید و **Add to Home screen** را بزنید (اندروید: منوی Chrome · آیفون:
   دکمه اشتراک Safari). بعد از آن تمام‌صفحه باز می‌شود و آفلاین هم کار می‌کند.
-- **فایل APK اندروید:** فایل `FortniteMissions-v2.0.0.apk` را از
-  [ریلیز اپ](https://github.com/Plus98ir/Fortnite_Missions/releases/tag/app-v2.0.0)
+- **فایل APK اندروید:** فایل `FortniteMissions-v2.1.0-build3.apk` را از
+  [ریلیز اپ](https://github.com/Plus98ir/Fortnite_Missions/releases/tag/app-v2.1.0)
   دانلود و نصب کنید (یک بار اجازه «نصب برنامه‌های ناشناس» را بدهید).
 
 داده‌ها هر روز بلافاصله بعد از ریست ۰۰:۰۰ UTC با GitHub Actions و با همان کد

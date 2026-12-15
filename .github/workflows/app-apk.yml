@@ -48,6 +48,7 @@ jobs:
       - name: Build
         working-directory: android
         env:
+          BUILD_NUMBER: ${{ github.run_number }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -56,13 +57,16 @@ jobs:
       - name: Verify signature
         run: |
           VERSION=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' android/app/build.gradle)
-          APK="FortniteMissions-v${VERSION}.apk"
+          BUILD="${{ github.run_number }}"
+          APK="FortniteMissions-v${VERSION}-build${BUILD}.apk"
           cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          cp "$APK" FortniteMissions.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs "$APK"
           "$BT/aapt2" dump badging "$APK" | head -3
           echo "APK=$APK" >> "$GITHUB_ENV"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -76,8 +80,13 @@ jobs:
           TAG="app-v${VERSION}"
           NOTES="Fortnite Missions app v${VERSION} for Android. Personal use only, not for sale. Fortnite names, icons and art belong to Epic Games, Inc. Use at your own risk. The same app runs in any browser: https://plus98ir.github.io/Fortnite_Missions/app/"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
+            # one build per release: drop older "-buildN" files, keep the fixed-name copy
+            for old in $(gh release view "$TAG" --json assets -q '.assets[].name' | grep -E -- '-build[0-9]+\.apk$' | grep -vx "$APK" || true); do
+              gh release delete-asset "$TAG" "$old" -y
+            done
+            gh release upload "$TAG" "$APK" FortniteMissions.apk --clobber
           else
-            gh release create "$TAG" "$APK" --title "Fortnite Missions app v${VERSION}" \
+            gh release create "$TAG" "$APK" FortniteMissions.apk --title "Fortnite Missions app v${VERSION} build ${BUILD}" \
               --notes "$NOTES" --latest=false
           fi
+          gh release edit "$TAG" --title "Fortnite Missions app v${VERSION} build ${BUILD}" --latest=false

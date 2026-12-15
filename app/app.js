@@ -1,9 +1,12 @@
-/* Fortnite Missions app v2.0.0 — same lists, ranking and filters as the bot.
+/* Fortnite Missions app v2.1.0 — same lists, ranking and filters as the bot.
  * data/data.json is built daily by app/tools/build_data.py with the bot's code. */
 (function () {
   "use strict";
 
-  var VERSION = "2.0.0";
+  var VERSION = "2.1.0";
+  // Inside the Android app the WebView adds "FNMissionsApp/<version> build/<n>".
+  var APK = /FNMissionsApp\/([\d.]+)(?: build\/(\d+))?/.exec(navigator.userAgent || "");
+  var VERSION_LABEL = "v" + VERSION + (APK && APK[2] && APK[2] !== "0" ? " build " + APK[2] : "");
 
   // UI icons: Iconoir (MIT, iconoir.com), regular, 1.5 stroke. The strings keep
   // their emoji (the bot shares them); iconize() swaps the known ones for these
@@ -545,5 +548,7 @@
       navigator.serviceWorker.register("sw.js").catch(function () { /* not fatal */ });
     });
   }
+  var verEl = document.querySelector(".foot .ver");
+  if (verEl) verEl.textContent = VERSION_LABEL;
   window.FN_APP = { version: VERSION, state: state, applyFilters: applyFilters, ventureWindow: ventureWindow };
 })();
