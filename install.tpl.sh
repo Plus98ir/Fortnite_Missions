@@ -7,7 +7,7 @@ set -Eeuo pipefail
 
 # Bump this on every release. The bot compares it — and the checksum of this
 # file — against the published copy to decide whether an update is available.
-BOT_VERSION="2.2.0"
+BOT_VERSION="2.3.0"
 UPDATE_URL="https://github.com/Plus98ir/Fortnite_Missions/releases/latest/download/install_fortnite_bot.sh"
 # Default art pack (square PNGs, same names as in ART_DIR). Override with
 # ART_URL in bot.env, or set ART_URL="" there to keep only your own art.
