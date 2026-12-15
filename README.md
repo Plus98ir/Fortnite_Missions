@@ -57,7 +57,7 @@ text or as ready-made pictures.
 
 ---
 
-## 📱 App (Android / iPhone) — v2.1.0 build 3
+## 📱 App (Android / iPhone) — v2.1.0 build 4
 
 The same missions, Top Missions, Reward Finder, weekly reward and season
 timers as the bot, as an app — no Telegram needed:
@@ -66,7 +66,7 @@ timers as the bot, as an app — no Telegram needed:
   [plus98ir.github.io/Fortnite_Missions/app](https://plus98ir.github.io/Fortnite_Missions/app/)
   and choose **Add to Home screen** (Android: Chrome menu · iPhone: Safari share
   button). It then opens full screen and also works offline.
-- **Android APK:** download `FortniteMissions-v2.1.0-build3.apk` from the
+- **Android APK:** download `FortniteMissions-v2.1.0-build4.apk` from the
   [app release](https://github.com/Plus98ir/Fortnite_Missions/releases/tag/app-v2.1.0)
   and install it (allow "install unknown apps" once).
 

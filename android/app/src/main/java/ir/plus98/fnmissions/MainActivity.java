@@ -66,6 +66,13 @@ public class MainActivity extends Activity {
                 if (inside && ("https".equals(uri.getScheme()) || "file".equals(uri.getScheme()))) {
                     return false;
                 }
+                // GitHub Pages redirects the github.io address to the custom
+                // domain over plain http; load it over https instead of
+                // handing the app's own page to the browser.
+                if (inside && "http".equals(uri.getScheme())) {
+                    view.loadUrl(uri.buildUpon().scheme("https").build().toString());
+                    return true;
+                }
                 openOutside(uri);
                 return true;
             }
