@@ -456,13 +456,19 @@
     tick();
   }
 
+  // Centre nav button: the art pack's V-Bucks picture (data.vbIcon) when the
+  // pack has one, else the 💎 emoji.
+  function vbIcon() {
+    var src = state.data && state.data.vbIcon;
+    return src ? '<img class="vbi" src="' + esc(src) + '" alt="" width="34" height="34">' : "💎";
+  }
   function dock(r) {
     var el = $("dock"), items = [["", "🏠", "nav_home"], ["p160", "⚡", "nav_160"], ["vbucks", "💎", "nav_vbucks", "mid"],
       ["top", "🔥", "nav_top"], ["finder", "🔎", "nav_finder"]];
     el.hidden = load("terms", "") !== "yes";
     el.innerHTML = items.map(function (x) {
       return '<a href="#/' + x[0] + '"' + (x[3] ? ' class="mid"' : "") + (r === x[0] ? ' aria-current="page"' : "") +
-        '><span class="i">' + iconize(x[1]) + "</span><span>" + esc(t(x[2])) + "</span></a>";
+        '><span class="i">' + (x[3] ? vbIcon() : iconize(x[1])) + "</span><span>" + esc(t(x[2])) + "</span></a>";
     }).join("");
   }
 
