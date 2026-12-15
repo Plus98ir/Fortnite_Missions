@@ -4,6 +4,43 @@
   "use strict";
 
   var VERSION = "2.0.0";
+
+  // UI icons: Iconoir (MIT, iconoir.com), regular, 1.5 stroke. The strings keep
+  // their emoji (the bot shares them); iconize() swaps the known ones for these
+  // line icons when a page is drawn. Text mode and the terms keep emoji.
+  var ICONS = {"💎": "<path d=\"M16 13C13.2386 13 11 11.8807 11 10.5C11 9.11929 13.2386 8 16 8C18.7614 8 21 9.11929 21 10.5C21 11.8807 18.7614 13 16 13Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M11 14.5C11 15.8807 13.2386 17 16 17C18.7614 17 21 15.8807 21 14.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M3 9.5C3 10.8807 5.23858 12 8 12C9.12583 12 10.1647 11.814 11.0005 11.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M3 13C3 14.3807 5.23858 15.5 8 15.5C9.12561 15.5 10.1643 15.314 11 15.0002\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M3 5.5V16.5C3 17.8807 5.23858 19 8 19C9.12563 19 10.1643 18.8139 11 18.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M13 8.5V5.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M11 10.5V18.5C11 19.8807 13.2386 21 16 21C18.7614 21 21 19.8807 21 18.5V10.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M8 8C5.23858 8 3 6.88071 3 5.5C3 4.11929 5.23858 3 8 3C10.7614 3 13 4.11929 13 5.5C13 6.88071 10.7614 8 8 8Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "⚡": "<path d=\"M13 10V3L5 14H11V21L19 10H13Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🌴": "<path d=\"M10.5857 10.5857L16.9496 7.0502L13.4141 13.4142L7.05012 16.9497L10.5857 10.5857Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🔥": "<path d=\"M8 18C8 20.4148 9.79086 21 12 21C15.7587 21 17 18.5 14.5 13.5C11 18 10.5 11 11 9C9.5 12 8 14.8177 8 18Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 21C17.0495 21 20 18.0956 20 13.125C20 8.15444 12 3 12 3C12 3 4 8.15444 4 13.125C4 18.0956 6.95054 21 12 21Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🔎": "<path d=\"M17 17L21 21\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🛠": "<path d=\"M20 12V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4V12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M21.4 7H2.6C2.26863 7 2 7.26863 2 7.6V11.4C2 11.7314 2.26863 12 2.6 12H21.4C21.7314 12 22 11.7314 22 11.4V7.6C22 7.26863 21.7314 7 21.4 7Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 22V7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 7H7.5C6.83696 7 6.20107 6.73661 5.73223 6.26777C5.26339 5.79893 5 5.16304 5 4.5C5 3.83696 5.26339 3.20107 5.73223 2.73223C6.20107 2.26339 6.83696 2 7.5 2C11 2 12 7 12 7Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 7H16.5C17.163 7 17.7989 6.73661 18.2678 6.26777C18.7366 5.79893 19 5.16304 19 4.5C19 3.83696 18.7366 3.20107 18.2678 2.73223C17.7989 2.26339 17.163 2 16.5 2C13 2 12 7 12 7Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "⏱": "<path d=\"M9 2L15 2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 10L12 14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 22C16.4183 22 20 18.4183 20 14C20 9.58172 16.4183 6 12 6C7.58172 6 4 9.58172 4 14C4 18.4183 7.58172 22 12 22Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "⚙": "<path d=\"M3 6H21\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M7 12L17 12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M11 18L13 18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🖼": "<path d=\"M21 3.6V20.4C21 20.7314 20.7314 21 20.4 21H3.6C3.26863 21 3 20.7314 3 20.4V3.6C3 3.26863 3.26863 3 3.6 3H20.4C20.7314 3 21 3.26863 21 3.6Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M3 16L10 13L21 18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M16 10C14.8954 10 14 9.10457 14 8C14 6.89543 14.8954 6 16 6C17.1046 6 18 6.89543 18 8C18 9.10457 17.1046 10 16 10Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "📝": "<path d=\"M12 8L12 16M12 8H8M12 8H16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M21 13.5V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V13.5M21 10.5V5C21 3.89543 20.1046 3 19 3H5C3.89543 3 3 3.89543 3 5V10.5\" stroke-linejoin=\"round\"/> <path d=\"M19.5 13.5V10.5H22.5V13.5H19.5Z\" stroke-linejoin=\"round\"/> <path d=\"M1.5 13.5V10.5H4.5V13.5H1.5Z\" stroke-linejoin=\"round\"/>",
+    "❌": "<path d=\"M9.17218 14.8284L12.0006 12M14.829 9.17157L12.0006 12M12.0006 12L9.17218 9.17157M12.0006 12L14.829 14.8284\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "⏳": "<path d=\"M12 12C15.866 12 19 8.86599 19 5H5C5 8.86599 8.13401 12 12 12ZM12 12C15.866 12 19 15.134 19 19H5C5 15.134 8.13401 12 12 12Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M5 2L12 2L19 2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M5 22H12L19 22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🏆": "<path d=\"M6.74534 4H17.3132C17.3132 4 16.4326 17.2571 12.0293 17.2571C9.87826 17.2571 8.56786 14.0935 7.79011 10.8571C6.97574 7.46844 6.74534 4 6.74534 4Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M17.3132 4C17.3132 4 18.2344 3.01733 19 2.99999C20.5 2.96603 20.7773 4 20.7773 4C21.0709 4.60953 21.3057 6.19429 19.8967 7.65715C18.4876 9.12 16.9103 10.4 16.2684 10.8571\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M6.74527 4.00001C6.74527 4.00001 5.78547 3.00614 4.99995 3.00001C3.49995 2.9883 3.22264 4.00001 3.22264 4.00001C2.92908 4.60953 2.69424 6.19429 4.1033 7.65715C5.51235 9.12001 7.14823 10.4 7.79004 10.8572\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M8.50662 20C8.50662 18.1714 12.0292 17.2571 12.0292 17.2571C12.0292 17.2571 15.5519 18.1714 15.5519 20H8.50662Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "📊": "<path d=\"M17 19C15.8954 19 15 18.1046 15 17C15 15.8954 15.8954 15 17 15C18.1046 15 19 15.8954 19 17C19 18.1046 18.1046 19 17 19Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M7 9C5.89543 9 5 8.10457 5 7C5 5.89543 5.89543 5 7 5C8.10457 5 9 5.89543 9 7C9 8.10457 8.10457 9 7 9Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M19 5L5 19\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🗓": "<path d=\"M15 4V2M15 4V6M15 4H10.5M3 10V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V10H3Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M3 10V6C3 4.89543 3.89543 4 5 4H7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M7 2V6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M21 10V6C21 4.89543 20.1046 4 19 4H18.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🚀": "<path d=\"M18 7V17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M6.97179 5.2672C6.57832 4.95657 6 5.23682 6 5.73813V18.2619C6 18.7632 6.57832 19.0434 6.97179 18.7328L14.9035 12.4709C15.2078 12.2307 15.2078 11.7693 14.9035 11.5291L6.97179 5.2672Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "⚠": "<path d=\"M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z\" stroke-linecap=\"round\"/> <path d=\"M12 9V13\" stroke-linecap=\"round\"/> <path d=\"M12 17.01L12.01 16.9989\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "♻": "<path d=\"M21.1679 8C19.6247 4.46819 16.1006 2 11.9999 2C6.81459 2 2.55104 5.94668 2.04932 11\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M17 8H21.4C21.7314 8 22 7.73137 22 7.4V3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M2.88146 16C4.42458 19.5318 7.94874 22 12.0494 22C17.2347 22 21.4983 18.0533 22 13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M7.04932 16H2.64932C2.31795 16 2.04932 16.2686 2.04932 16.6V21\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "✅": "<path d=\"M7 12.5L10 15.5L17 8.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "📴": "<path d=\"M12 19.51L12.01 19.4989\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M3 3L21 21\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M2 8C3.18476 7.11143 4.4475 6.39832 5.75742 5.86066M22 8C18.4276 5.32068 14.1461 4.23664 10 4.74787\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M5 12C6.3333 11 7.8888 10.3333 9.51838 10M19 12C17.7314 11.0486 16.2617 10.3989 14.7183 10.0509\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M8.5 15.5C10.7504 14.1 13.2498 14.0996 15.5001 15.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🌐": "<path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M2.5 12.5L8 14.5L7 18L8 21\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M17 20.5L16.5 18L14 17V13.5L17 12.5L21.5 13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M19 5.5L18.5 7L15 7.5V10.5L17.5 9.5H19.5L21.5 10.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M2.5 10.5L5 8.5L7.5 8L9.5 5L8.5 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "🏠": "<path d=\"M9 21H7C4.79086 21 3 19.2091 3 17V10.7076C3 9.30887 3.73061 8.01175 4.92679 7.28679L9.92679 4.25649C11.2011 3.48421 12.7989 3.48421 14.0732 4.25649L19.0732 7.28679C20.2694 8.01175 21 9.30887 21 10.7076V17C21 19.2091 19.2091 21 17 21H15M9 21V17C9 15.3431 10.3431 14 12 14V14C13.6569 14 15 15.3431 15 17V21M9 21H15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"};
+  var ICON_RE = new RegExp("(" + Object.keys(ICONS).join("|") + ")\uFE0F?", "g");
+  function svgIcon(inner) {
+    return '<svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</svg>";
+  }
+  function iconize(html) {
+    var cut = html.indexOf('<div class="txt"'), head = cut < 0 ? html : html.slice(0, cut);
+    head = head.replace(ICON_RE, function (all, e) { return svgIcon(ICONS[e]); });
+    return cut < 0 ? head : head + html.slice(cut);
+  }
+  var LANG_ICON = svgIcon('<path d="M2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12Z" stroke-linecap="round" stroke-linejoin="round"/> <path d="M13 2.04932C13 2.04932 16 5.99994 16 11.9999C16 17.9999 13 21.9506 13 21.9506" stroke-linecap="round" stroke-linejoin="round"/> <path d="M11 21.9506C11 21.9506 8 17.9999 8 11.9999C8 5.99994 11 2.04932 11 2.04932" stroke-linecap="round" stroke-linejoin="round"/> <path d="M2.62964 15.5H21.3704" stroke-linecap="round" stroke-linejoin="round"/> <path d="M2.62964 8.5H21.3704" stroke-linecap="round" stroke-linejoin="round"/>');
   var DATA_URL = "data/data.json";
 
   // ---- strings: the bot's own wording (HTML stripped) -------------------
@@ -378,13 +415,13 @@
     var bp = $("t-bp"), vn = $("t-vn");
     if (bp && state.data) {
       var se = state.data.season;
-      bp.innerHTML = timerHtml(state.lang === "fa" ? "بتل‌پس" : "Battle Pass", t("current_season"),
-        se.bpStart ? Date.parse(se.bpStart) : null, se.bpEnd ? Date.parse(se.bpEnd) : null, t("tba"));
+      bp.innerHTML = iconize(timerHtml(state.lang === "fa" ? "بتل‌پس" : "Battle Pass", t("current_season"),
+        se.bpStart ? Date.parse(se.bpStart) : null, se.bpEnd ? Date.parse(se.bpEnd) : null, t("tba")));
     }
     if (vn && state.data) {
       var w = ventureWindow(new Date());
-      vn.innerHTML = w ? timerHtml(state.lang === "fa" ? "ونچر" : "Ventures", w.name, w.start, w.end, w.next)
-        : timerHtml("Ventures", "", null, null, "");
+      vn.innerHTML = iconize(w ? timerHtml(state.lang === "fa" ? "ونچر" : "Ventures", w.name, w.start, w.end, w.next)
+        : timerHtml("Ventures", "", null, null, ""));
     }
   }
 
@@ -397,7 +434,7 @@
     $("brand").textContent = t("brand");
     $("brand-sub").textContent = t("brand_sub");
     dock(r);
-    $("lang").textContent = t("langBtn");
+    $("lang").innerHTML = LANG_ICON + "<span>" + esc(t("langBtn")) + "</span>";
     $("back").hidden = r === "";
     $("back").setAttribute("aria-label", t("back"));
     $("foot-terms").textContent = t("foot");
@@ -411,7 +448,7 @@
     }
     var page = pages[r] || pages[""];
     view.dataset.page = pages[r] ? r || "home" : "home";
-    view.innerHTML = page();
+    view.innerHTML = iconize(page());
     $("foot-status").innerHTML = fmtLtr(t("updated"), stamp());
     var vb = vbucksToday();
     $("vb-total").textContent = num(vb.total);
@@ -425,7 +462,7 @@
     el.hidden = load("terms", "") !== "yes";
     el.innerHTML = items.map(function (x) {
       return '<a href="#/' + x[0] + '"' + (x[3] ? ' class="mid"' : "") + (r === x[0] ? ' aria-current="page"' : "") +
-        '><span class="i">' + x[1] + "</span><span>" + esc(t(x[2])) + "</span></a>";
+        '><span class="i">' + iconize(x[1]) + "</span><span>" + esc(t(x[2])) + "</span></a>";
     }).join("");
   }
 
