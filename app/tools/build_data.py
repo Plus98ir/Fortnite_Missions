@@ -236,6 +236,12 @@ def main() -> int:
                      for c in bot.VENTURE_CYCLES],
     }
 
+    # V-Bucks art from the art pack (rewards/vbucks.png) for the app's nav
+    # button; None = no file in the pack, the app then keeps its 💎.
+    vb_names, _, _ = vimg.reward_kind("V-Bucks")
+    vb_pic = vimg.art(vb_names, ALERT_PX, "rewards")
+    vb_icon = icons.save(vb_pic) if vb_pic is not None else None
+
     background = None
     for name in ("background", "bg"):
         src_bg = art_dir / f"{name}.png"
@@ -263,6 +269,7 @@ def main() -> int:
         "weekly": weekly,
         "season": season,
         "background": f"data/{background}" if background else None,
+        "vbIcon": vb_icon,
     }
     target = out / "data.json"
     try:                         # same content as last run: keep the old file
