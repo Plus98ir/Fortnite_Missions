@@ -417,29 +417,7 @@
     $("vb-total").textContent = num(vb.total);
     $("vb-pill").hidden = !vb.total || r !== "";
     tick();
-    layoutMasonry();
   }
-
-  // Card lists (>=640px, see app.css .list): each card / zone heading spans
-  // as many 2px grid rows as its height plus margins, so the grid packs cards
-  // without holes while keeping left-to-right reading order.
-  function layoutMasonry() {
-    var lists = view.querySelectorAll(".list");
-    for (var i = 0; i < lists.length; i++) {
-      var items = lists[i].children, grid = getComputedStyle(lists[i]).display === "grid";
-      for (var j = 0; j < items.length; j++) {
-        var el = items[j];
-        if (!grid) { el.style.gridRowEnd = ""; continue; }
-        var cs = getComputedStyle(el);
-        var h = el.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
-        el.style.gridRowEnd = "span " + Math.ceil(h / 2);
-      }
-    }
-  }
-  var masonryTimer;
-  function layoutSoon() { clearTimeout(masonryTimer); masonryTimer = setTimeout(layoutMasonry, 60); }
-  window.addEventListener("resize", layoutSoon);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutSoon);
 
   function dock(r) {
     var el = $("dock"), items = [["", "🏠", "nav_home"], ["p160", "⚡", "nav_160"], ["vbucks", "💎", "nav_vbucks", "mid"],
