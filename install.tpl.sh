@@ -232,7 +232,8 @@ IMAGE_MAX_CARDS="10"
 #              balloon (= Retrieve the Data) radar storm|atlas atlas_1..atlas_4 (Category 1-4)
 #              survive trap_storm resupply rocket
 #              bomb encampments eliminate rescue refuel|refuel_homebase
-#              titan|hunt_the_titan   (missing/empty file = drawn icon)
+#              titan|hunt_the_titan  presents  storm_king|portal
+#              unknown (any mission type not listed)   (missing/empty file = drawn icon)
 #   rewards/ : vbucks reperk perkup (+ uncommon_/rare_/epic_/legendary_perkup)
 #              flux (+ rare_/epic_/legendary_flux) ampup fireup frostup perk
 #              lightning_bottle eye_storm storm_shard pure_drop flux manual
