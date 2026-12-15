@@ -27,6 +27,13 @@ button{font:inherit;color:inherit}
 a{color:var(--glow)}
 :focus-visible{outline:2px solid var(--bolt);outline-offset:2px;border-radius:8px}
 img{display:block}
+/* UI icons (Iconoir line icons, see ICONS in app.js): one size per context, colour of the text */
+svg.uic{display:inline-block;flex:none;width:1.15em;height:1.15em;vertical-align:-.2em}
+.title svg.uic{width:.95em;height:.95em;vertical-align:-.08em;color:var(--bolt)}
+.tile .ic svg.uic{width:24px;height:24px}
+.dock a .i svg.uic{width:22px;height:22px;vertical-align:0}
+.dock .mid .i svg.uic{width:26px;height:26px;color:#fff}
+.zone svg.uic{width:16px;height:16px}
 
 /* top bar ------------------------------------------------------------- */
 .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
